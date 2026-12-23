@@ -29,22 +29,18 @@ def parse_line(line, prefix, parts):
     """Возвращает словарь полей или None, если строка не подходит под формат."""
     if not line.startswith(prefix):
         return None
-    position = len(prefix)
-    record = {}
+    position, record = len(prefix), {}
 
     for name, separator in parts:
-        if separator:
-            end = line.find(separator, position)
-            if end == -1:
-                return None
-        else:  # последнее поле забирает остаток строки
-            end = len(line)
+        end = line.find(separator, position) if separator else len(line)
+        if separator and end == -1:
+            return None
         record[name] = line[position:end]
         position = end + len(separator)
 
-    if position != len(line):
+    if position != len(line) or not record["ip"] or not record["path"]:
         return None
-    if not record["ip"] or not record["path"] or not record["status"].isdecimal():
+    if not record["status"].isdecimal():
         return None
     if record["size"] != "-" and not record["size"].isdecimal():
         return None
@@ -54,7 +50,6 @@ def parse_line(line, prefix, parts):
 def collect_stats(lines, prefix, parts):
     """Один проход по логу: три словаря-счётчика и сумма байтов."""
     stats = {"ip": {}, "status": {}, "path": {}, "bytes": 0, "total": 0, "skipped": 0}
-
     for line in lines:
         line = line.strip()
         if not line:
@@ -63,14 +58,12 @@ def collect_stats(lines, prefix, parts):
         if record is None:
             stats["skipped"] += 1
             continue
-
         for field in ("ip", "status", "path"):
             key = record[field]
             stats[field][key] = stats[field].get(key, 0) + 1
         if record["size"] != "-":
             stats["bytes"] += int(record["size"])
         stats["total"] += 1
-
     return stats
 
 
@@ -88,27 +81,24 @@ def plural(count):
 
 def build_report(stats):
     total = stats["total"]
-
-    def with_share(key, count):
-        return f"{key} — {count} {plural(count)} ({count / total:.1%})"
-
-    lines = ["Топ-5 IP-адресов:"]
-    lines += [with_share(ip, n) for ip, n in top(stats["ip"], 5)]
-    lines += ["", "Статус-коды:"]
-    lines += [with_share(code, n) for code, n in top(stats["status"])]
-    lines += ["", "Самые популярные пути:"]
-    lines += [f"{path} — {n} {plural(n)}" for path, n in top(stats["path"], 3)]
+    share = lambda key, n: f"{key} — {n} {plural(n)} ({n / total:.1%})"
+    lines = ["Топ-5 IP-адресов:"] + [share(ip, n) for ip, n in top(stats["ip"], 5)]
+    lines += ["", "Статус-коды:"] + [share(code, n) for code, n in top(stats["status"])]
+    lines += ["", "Самые популярные пути:"] + [f"{p} — {n} {plural(n)}" for p, n in top(stats["path"], 3)]
     lines += ["", f"Общий размер ответа: {stats['bytes']} байт"]
     return "\n".join(lines)
 
 
-def main():
+def parse_args():
     cli = argparse.ArgumentParser(description="Статистика по логам запросов")
     cli.add_argument("file", nargs="?", default="logs.txt")
     cli.add_argument("--text", help="строка с логами вместо файла")
     cli.add_argument("--format", default=DEFAULT_FORMAT, help="шаблон строки лога")
-    args = cli.parse_args()
+    return cli.parse_args()
 
+
+def main():
+    args = parse_args()
     try:
         prefix, parts = compile_format(args.format)
         if args.text is not None:
