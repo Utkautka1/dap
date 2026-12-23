@@ -3,60 +3,59 @@
 
 def task_1():
     text = "  Привет, Python!  "
-    clean = text.strip()
-    print(clean)
-    print(clean.upper())
-    print(clean.lower())
+    clean = text.strip() # убирает пробелы 
+    print(clean) 
+    print(clean.upper()) # переводит в верхний регистр
+    print(clean.lower()) # переводит в нижний регистр
 
 
 def task_2():
     word = "программа"
-    print(word[0])
-    print(word[-1])
-    print(word[:3])
-    print(word[::-1])
+    print(word[0]) #выводит первую букву 
+    print(word[-1]) #выводит последнюю букву
+    print(word[:3]) #выводит первые три буквы
+    print(word[::-1]) #выводит слово задом наперед
 
 
 def task_3():
-    parts = "Иванов Иван Иванович".split()
+    parts = "Иванов Иван Иванович".split() # разделяет строку на слова
     for part in parts:
-        print(part)
-    print(" | ".join(parts))
+        print(part) 
+    print(" | ".join(parts)) # склеивает элементы списка parts в одну строку, ставя между ними " | "
 
 
 def task_4():
-    prices = {"яблоко": 80, "груша": 120}
-    prices["слива"] = 150
-    prices["яблоко"] = 90
-    del prices["груша"]
-    print(prices)
-    print(len(prices))
+    prices = {"яблоко": 80, "груша": 120} # 
+    prices["слива"] = 150 # добавляет элемент в словарь
+    prices["яблоко"] = 90 # перезапись элемента
+    del prices["груша"] # удаляет " груша "
+    print(prices) # выводит словарь
+    print(len(prices)) # выводит количество элементов в словаре
 
 
 def task_5():
-    student = {"name": "Аня", "group": "ИВТ-21"}
-    print(student["name"])
-    print(student.get("age", "не указан"))
-    print("group" in student)
+    student = {"name": "Аня", "group": "ИВТ-21"} 
+    print(student["name"]) # Выводит только name
+    print(student.get("age", "не указан")) #  Получает с помощью get возраст, если его нет, то не указан
+    print("group" in student) # Выводит true, если есть группа у студента
 
 
 def task_6():
     scores = {"Аня": 85, "Борис": 54, "Вера": 91}
-    for name, score in scores.items():
-        if score >= 60:
-            print(f"{name} — {score}")
+    for name, score in scores.items(): # Мы берем все значения 
+        if score >= 60: # Если скор больше или равно 60 пропускаем
+            print(f"{name} — {score}") 
 
 
 def task_7():
-    counts = {}
-    for city in "москва казань москва".split():
-        counts[city] = counts.get(city, 0) + 1
-    for city, count in counts.items():
-        print(city, count)
+    counts = {}  # Пустой словарь для подсчёта, сколько раз встретился каждый город.
+    for city in "москва казань москва".split():  # Разбиваем строку по пробелам в список ['москва', 'казань', 'москва'] и перебираем города.
+        counts[city] = counts.get(city, 0) + 1  # Берём текущий счётчик города (или 0, если его ещё нет) и увеличиваем на 1.
+    for city, count in counts.items():  # Перебираем пары (ключ, значение) из словаря counts.
+        print(city, count)  # Выводим название города и его количество: москва 2, казань 1.
 
-
-if __name__ == "__main__":
-    tasks = (task_1, task_2, task_3, task_4, task_5, task_6, task_7)
-    for number, task in enumerate(tasks, start=1):
-        print(f"--- Задание {number} ---")
-        task()
+if __name__ == "__main__":  # Выполняем код ниже, только если файл запущен напрямую, а не импортирован.
+    tasks = (task_1, task_2, task_3, task_4, task_5, task_6, task_7)  # Кортеж со ссылками на все функции-задания (без вызова).
+    for number, task in enumerate(tasks, start=1):  # Перебираем задания с нумерацией начиная с 1.
+        print(f"--- Задание {number} ---")  # Печатаем заголовок-разделитель с номером задания.
+        task()  # Вызываем текущую функцию-задание.
